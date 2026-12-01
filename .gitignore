@@ -1,0 +1,42 @@
+# Secrets et donnees locales — ne jamais versionner
+.env
+.env.*
+!.env.example
+
+# Environnements Python et Node
+.venv-manim/
+.venv-graphics/
+node_modules/
+__pycache__/
+*.pyc
+
+# Sources brutes et exports lourds (les videos vont dans les Releases)
+01-sources/
+03-exports/
+04-publie/
+exports_prets/
+06-travail/
+02-projets/*/assets/
+02-projets/*/media/
+02-projets/*/voix/
+02-projets/*/voix_v3/
+05-outils/
+
+# Medias
+*.mp4
+*.mov
+*.mkv
+*.mp3
+*.wav
+*.flac
+
+# Notes internes (strategie, veille, organisation)
+learnings.md
+learnings_montage.md
+veille.md
+buffer.md
+AGENTS.md
+opencode.json
+
+# Outil interne
+.opencode/
