@@ -1,14 +1,13 @@
 ﻿# -*- coding: utf-8 -*-
 r"""
-teaser_004.py — extrait de demonstration de 12 s pour l'episode 004.
+teaser_004.py — extrait de demonstration (8,6 s) pour l'episode 004.
 
-But : juger le RYTHME (reel -> 3D -> schema) avant de produire les 42 s.
+But : juger le RYTHME avant de produire les 42 s.
 
 Contenu :
   0,0 - 0,6   photo reelle de la porte, push-in rapide
-  0,6 - 5,6   plan 3D (ouverture_3d.mp4)
-  5,6 - 11,8  schema « pression » (Manim)
-  + voix du hook, boom a 0, whoosh aux deux coupes, sous-titres karaoke.
+  0,6 - 8,6   scene 3D : porte, orbite, pression, jauge, 9 TONNES
+  + deux phrases de voix, boom et whoosh, sous-titres karaoke.
 
 Sortie : 06-travail\rendu_004\teaser_004.mp4
 """
@@ -17,6 +16,8 @@ import json
 import os
 import subprocess
 import sys
+
+import numpy as np
 
 RACINE = r"C:\Users\L15\Studio"
 sys.path.insert(0, os.path.join(RACINE, "src"))
@@ -30,17 +31,17 @@ BUILD = os.path.join(RACINE, "06-travail", "rendu_004", "teaser")
 VOIX = os.path.join(BUILD, "voix")
 PHOTO = os.path.join(RACINE, "02-projets", "004_porte", "assets", "images", "porte_qantas.jpg")
 PLAN3D = os.path.join(RACINE, "06-travail", "rendu_004", "ouverture_3d.mp4")
-SCHEMA = os.path.join(RACINE, "02-projets", "004_porte", "media", "videos",
-                      "schemas_004", "1920p60", "Pression.mp4")
 SFX = os.path.join(RACINE, "06-travail", "eva_kit")
 
-TEXTE = ("Même l'homme le plus fort du monde ne pourrait pas ouvrir "
-         "cette porte en plein vol.")
+T1 = "Même l'homme le plus fort du monde."
+T2 = "Ne pourrait pas ouvrir cette porte en plein vol."
+T3 = "Neuf tonnes d'air la plaquent contre son cadre."
 
 D_PHOTO = 0.6
-D_3D = 5.0
-D_SCHEMA = 6.2
-TOTAL = D_PHOTO + D_3D + D_SCHEMA
+D_3D = 8.0
+TOTAL = D_PHOTO + D_3D
+
+DEPART_PRESSURE = 5.30
 
 
 def lancer(cmd, quoi, cwd=None):
@@ -51,43 +52,42 @@ def lancer(cmd, quoi, cwd=None):
     return r
 
 
-def voix():
-    """Deux phrases separees par une vraie pause dramatique.
-
-    Pourquoi : la phrase complete est prononcee en 3,4 s (282 mots/min), ce qui
-    sonne comme un presentateur presse. En la coupant en deux + pause de 0,35 s
-    et en ralentissant de 6 %, on obtient une menace posee — et c'est la pause
-    qui fait l'humain, pas le debit.
-    """
-    os.makedirs(VOIX, exist_ok=True)
+def bloc(nom, phrases, rate):
+    """Synthese phrase par phrase, avec une pause de 0,35 s entre elles."""
     V.SORTIE = VOIX
     V.CACHE = os.path.join(VOIX, "cache")
     os.makedirs(V.CACHE, exist_ok=True)
-    V.RATE = "-6%"
+    V.RATE = rate
 
-    import numpy as np
+    audio, mots, curseur = [], [], 0.0
+    for i, ph in enumerate(phrases):
+        a, m = V.traiter_phrase(ph)
+        audio.append(a)
+        for x in m:
+            mots.append({"texte": x["texte"],
+                         "debut": round(x["debut"] + curseur, 4),
+                         "fin": round(x["fin"] + curseur, 4)})
+        curseur += len(a) / V.SR
+        if i < len(phrases) - 1:
+            pause = np.zeros(int(0.35 * V.SR), dtype=np.int16)
+            audio.append(pause)
+            curseur += 0.35
 
-    a1, m1 = V.traiter_phrase("Même l'homme le plus fort du monde.")
-    a2, m2 = V.traiter_phrase("Ne pourrait pas ouvrir cette porte en plein vol.")
-
-    pause = 0.35
-    silence = np.zeros(int(pause * V.SR), dtype=np.int16)
-    audio = np.concatenate([a1, silence, a2])
-
-    decalage = len(a1) / V.SR + pause
-    mots = list(m1) + [{"texte": m["texte"],
-                        "debut": round(m["debut"] + decalage, 4),
-                        "fin": round(m["fin"] + decalage, 4)} for m in m2]
-    duree = len(audio) / V.SR
-
-    wav = os.path.join(VOIX, "hook.wav")
-    js = os.path.join(VOIX, "hook.json")
-    V.ecrire_wav(wav, audio)
+    son = np.concatenate(audio)
+    wav = os.path.join(VOIX, nom + ".wav")
+    js = os.path.join(VOIX, nom + ".json")
+    V.ecrire_wav(wav, son)
     with open(js, "w", encoding="utf-8") as f:
-        json.dump({"duree": round(duree, 4), "mots": mots}, f,
+        json.dump({"duree": round(len(son) / V.SR, 4), "mots": mots}, f,
                   ensure_ascii=False, indent=1)
-    print("  voix : %.2f s (%d mots)" % (duree, len(mots)), flush=True)
-    return wav, js, duree
+    print("  %s : %.2f s (%d mots)" % (nom, len(son) / V.SR, len(mots)), flush=True)
+    return wav, js
+
+
+def voix():
+    a = bloc("hook", [T1, T2], "-6%")
+    b = bloc("pression", [T3], "-4%")
+    return a, b
 
 
 def clip_photo():
@@ -105,7 +105,7 @@ def clip_photo():
 def concat(photo):
     liste = os.path.join(BUILD, "liste.txt")
     with open(liste, "w", encoding="utf-8") as f:
-        for p in (photo, PLAN3D, SCHEMA):
+        for p in (photo, PLAN3D):
             f.write("file '%s'\n" % p.replace("\\", "/"))
     sortie = os.path.join(BUILD, "image.mp4")
     lancer([FFMPEG, "-y", "-v", "error", "-f", "concat", "-safe", "0",
@@ -115,32 +115,36 @@ def concat(photo):
     return sortie
 
 
-def son(wav):
+def son(voix1, voix2):
     boom = os.path.join(SFX, "sfx_boom.wav")
     whoosh = os.path.join(SFX, "sfx_whoosh.wav")
     sortie = os.path.join(BUILD, "son.wav")
     filtre = (
         "[0:a]volume=1.0,adelay=50|50[vo];"
-        "[1:a]volume=0.35[bm];"
-        "[2:a]volume=0.22,adelay=550|550[w1];"
-        "[2:a]volume=0.22,adelay=5550|5550[w2];"
-        "[vo][bm][w1][w2]amix=inputs=4:duration=longest:normalize=0,"
+        "[1:a]volume=1.0,adelay=%d|%d[vp];"
+        "[2:a]volume=0.32[bm];"
+        "[3:a]volume=0.20,adelay=550|550[w1];"
+        "[3:a]volume=0.14,adelay=5200|5200[w2];"
+        "[vo][vp][bm][w1][w2]amix=inputs=5:duration=longest:normalize=0,"
         "loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=limit=0.89:level=false,"
-        "apad=whole_dur=%.3f[a]" % TOTAL
+        "apad=whole_dur=%.3f[a]" % (int(DEPART_PRESSURE * 1000),
+                                    int(DEPART_PRESSURE * 1000), TOTAL)
     )
-    lancer([FFMPEG, "-y", "-v", "error", "-i", wav, "-i", boom, "-i", whoosh,
-            "-filter_complex", filtre, "-map", "[a]", "-c:a", "pcm_s16le",
-            "-ar", "48000", "-ac", "2", sortie], "mixage son")
+    lancer([FFMPEG, "-y", "-v", "error", "-i", voix1, "-i", voix2,
+            "-i", boom, "-i", whoosh, "-filter_complex", filtre,
+            "-map", "[a]", "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2",
+            sortie], "mixage son")
     return sortie
 
 
-def final(image, son, js):
+def final(image, mix, js1, js2):
     ass = os.path.join(BUILD, "sous_titres.ass")
-    S.construire([(0.05, js, TEXTE)], ass)
+    S.construire([(0.05, js1, T1 + " " + T2),
+                  (DEPART_PRESSURE, js2, T3)], ass)
     polices = os.path.relpath(os.path.join(RACINE, "05-templates", "fonts"), BUILD)
     polices = polices.replace("\\", "/")
     sortie = os.path.join(RACINE, "06-travail", "rendu_004", "teaser_004.mp4")
-    lancer([FFMPEG, "-y", "-v", "error", "-i", image, "-i", son,
+    lancer([FFMPEG, "-y", "-v", "error", "-i", image, "-i", mix,
             "-vf", "subtitles=sous_titres.ass:fontsdir='%s'" % polices,
             "-c:v", "libx264", "-preset", "slow", "-crf", "18",
             "-pix_fmt", "yuv420p", "-r", "60",
@@ -153,19 +157,18 @@ def final(image, son, js):
 def main():
     os.makedirs(BUILD, exist_ok=True)
     print("1. voix", flush=True)
-    wav, js, duree = voix()
+    (v1w, v1j), (v2w, v2j) = voix()
     print("2. photo", flush=True)
     photo = clip_photo()
     print("3. assemblage image", flush=True)
     image = concat(photo)
     print("4. son", flush=True)
-    mix = son(wav)
+    mix = son(v1w, v2w)
     print("5. sous-titres + export", flush=True)
-    sortie = final(image, mix, js)
+    sortie = final(image, mix, v1j, v2j)
     print("TERMINE : " + sortie, flush=True)
     return 0
 
 
 if __name__ == "__main__":
     sys.exit(main())
-

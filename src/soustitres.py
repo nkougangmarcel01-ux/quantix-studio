@@ -18,7 +18,7 @@ Convention de style (a inscrire dans la charte)
   inactif     blanc  #F5F7FA
   actif       cyan   #22D3EE
   contour     noir, 8 px
-  position    une seule ligne de base, y = 1560 (MarginV 360)
+  position    une seule ligne de base, y = 1400 (MarginV 520)
   2 a 3 mots  par carton de sous-titre
 """
 
@@ -34,7 +34,7 @@ MAX_MOTS = 3              # au-dela, l'oeil ne suit plus
 TROU_COUPE = 0.30         # une pause plus longue coupe le sous-titre
 TENUE = 0.10              # on garde le carton 100 ms apres le dernier mot
 LARGEUR_MAX = 960         # largeur utile en pixels sur 1080
-TAILLE = 80               # taille de police du style ASS
+TAILLE = 88               # taille de police du style ASS
 
 # mots qui ne doivent pas terminer une ligne si on peut l'eviter
 MOTS_OUTILS = {
@@ -197,7 +197,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Sub,Montserrat,{taille},{actif},{inactif},&H00000000,&H00000000,-1,0,0,0,100,100,1,0,1,8,0,2,60,60,360,1
+Style: Sub,Montserrat,{taille},{actif},{inactif},&H00000000,&H00000000,-1,0,0,0,100,100,1,0,1,8,0,2,60,60,520,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -255,3 +255,4 @@ def trouver(mots, mot, apres=0.0):
         if t == cible or t.startswith(cible):
             return m["debut"]
     return None
+

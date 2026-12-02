@@ -94,47 +94,49 @@ class Pression(Scene):
 
 
 class PorteBouchon(Scene):
-    """Schema 2 : la porte plus grande que son cadre."""
+    """Schema 2 : la porte plus grande que son cadre (plein cadre)."""
 
     def construct(self):
         self.camera.background_color = BLACK
-        self.play(FadeIn(titre("PORTE-BOUCHON")), run_time=0.5)
 
-        # le cadre : un trou dans la paroi
-        cadre = Rectangle(width=1.1, height=6.0, stroke_width=5,
-                          color=GRIS).move_to([1.6, 0, 0])
-        etiquette = legende("CADRE", 24, GRIS).move_to([1.6, 3.6, 0])
-        self.play(Create(cadre), FadeIn(etiquette), run_time=0.7)
+        titre = Text("PORTE-BOUCHON", font="Montserrat", weight="BOLD",
+                     font_size=54, color=BLANC).move_to([0, 6.3, 0])
+        sous = Text("PLUS GRANDE QUE LE CADRE", font="Montserrat", weight="MEDIUM",
+                    font_size=30, color=CYAN).move_to([0, 5.55, 0])
+        self.play(FadeIn(titre), FadeIn(sous), run_time=0.6)
 
-        # la porte, plus haute que le trou
-        porte = Rectangle(width=0.55, height=7.0, stroke_width=8, color=CYAN,
-                          fill_opacity=0).move_to([-1.6, 0, 0])
-        self.play(Create(porte), run_time=0.7)
+        cadre = Rectangle(width=2.1, height=8.0, stroke_width=10,
+                          color=GRIS).move_to([1.35, -0.55, 0])
+        porte = Rectangle(width=2.9, height=9.4, stroke_width=12,
+                          color=CYAN, fill_opacity=0.06,
+                          fill_color=CYAN).move_to([-1.35, -0.55, 0])
+        self.play(Create(cadre), run_time=0.5)
+        self.play(Create(porte), run_time=0.6)
 
-        h1 = Line([-1.32, 3.0, 0], [-1.32, 3.5, 0], stroke_width=6, color=ROUGE)
-        h2 = Line([-1.32, -3.0, 0], [-1.32, -3.5, 0], stroke_width=6, color=ROUGE)
-        note = legende("PLUS GRANDE QUE LE CADRE", 22, ROUGE).move_to([0, 4.4, 0])
-        self.play(FadeIn(h1), FadeIn(h2), FadeIn(note), run_time=0.5)
+        # on l'amene dans le cadre
+        self.play(porte.animate.move_to([1.35, -0.55, 0]), run_time=1.0)
 
-        # 1) poussee vers le cadre : elle bloque
-        groupe = VGroup(porte, h1, h2)
-        self.play(groupe.animate.move_to([0.9, 0, 0]), run_time=1.1)
-        bloque = legende("BLOQUÉE", 34, ROUGE).move_to([0, -4.3, 0])
+        # depassements, mesures sur le cadre
+        d1 = Line([1.35, 3.45, 0], [1.35, 4.15, 0], stroke_width=12, color=ROUGE)
+        d2 = Line([1.35, -4.55, 0], [1.35, -5.25, 0], stroke_width=12, color=ROUGE)
+        h1 = Line([0.75, 3.45, 0], [1.95, 3.45, 0], stroke_width=4, color=ROUGE)
+        h2 = Line([0.75, -4.55, 0], [1.95, -4.55, 0], stroke_width=4, color=ROUGE)
+        marques = VGroup(d1, d2, h1, h2)
+        self.play(FadeIn(marques), run_time=0.5)
+
+        bloque = Text("ELLE DÉBORDE", font="Montserrat", weight="HEAVY",
+                      font_size=46, color=ROUGE).move_to([0, -6.2, 0])
         self.play(FadeIn(bloque), run_time=0.4)
-        self.wait(0.5)
-        self.play(groupe.animate.shift(RIGHT * 0.06), rate_func=lambda t: t,
-                  run_time=0.06)
-        self.play(groupe.animate.shift(LEFT * 0.06), rate_func=lambda t: t,
-                  run_time=0.06)
-
-        # 2) il faut la tirer vers l'interieur
-        self.play(FadeOut(bloque), run_time=0.2)
-        tirer = legende("TIRER VERS L'INTÉRIEUR", 26, CYAN).move_to([0, -4.3, 0])
-        self.play(groupe.animate.move_to([-1.9, 0, 0]), FadeIn(tirer),
-                  run_time=1.2)
-
-        fleche = Arrow([-3.3, 0.6, 0], [-2.4, 0.6, 0], buff=0, color=CYAN,
-                       stroke_width=6, max_tip_length_to_length_ratio=0.25)
-        self.play(GrowArrow(fleche), run_time=0.5)
         self.wait(0.6)
+
+        # il faut la tirer vers l'interieur
+        self.play(FadeOut(bloque), FadeOut(marques), run_time=0.25)
+        tirer = Text("TIRER VERS L'INTÉRIEUR", font="Montserrat", weight="BOLD",
+                     font_size=38, color=CYAN).move_to([0, -6.2, 0])
+        fleche = Arrow([-0.1, -0.55, 0], [-2.1, -0.55, 0], buff=0,
+                       color=CYAN, stroke_width=10,
+                       max_tip_length_to_length_ratio=0.18)
+        self.play(porte.animate.move_to([-1.35, -0.55, 0]),
+                  FadeIn(tirer), GrowArrow(fleche), run_time=1.1)
+        self.wait(0.8)
 

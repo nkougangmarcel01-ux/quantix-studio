@@ -1,46 +1,55 @@
-# Journal de bord
+# Build log
 
-Chaque entrée consigne une décision, une mesure ou un échec — pas une intention.
+Every entry records a decision, a measurement or a failure — not an intention.
 
 ---
 
-## 27–28/11/2026 — Mise en place
+## 27–28 Nov 2026 — Setup
 
-- Arborescence de production, charte visuelle, polices (Inter, Montserrat).
-- Premier moteur de montage réutilisable (`video_kit.py`) : cache par plan, mode aperçu, contrôles avant rendu.
-- Premiers épisodes : 001 (Tacoma) et 002 (ISS).
+- Production tree, visual charter, fonts (Inter, Montserrat).
+- First reusable shot engine (`video_kit.py`): per-shot cache, preview mode, pre-render checks.
+- First episodes: 001 (Tacoma) and 002 (ISS).
 
-## 29/11/2026 — Publication des trois premiers épisodes
+## 29 Nov 2026 — Publishing the first three episodes
 
-- Publication programmée via Buffer : 10 h, 14 h, 18 h (heure locale).
-- Chiffres à 24 h (API Buffer) :
+- Scheduled through Buffer at 10:00, 14:00 and 18:00 local time.
+- Figures at 24 h (Buffer API):
 
-| Épisode | Vues | Likes | Commentaires | Partages | Temps moyen |
+| Episode | Views | Likes | Comments | Shares | Avg. watch |
 |---|---|---|---|---|---|
-| 002 ISS | 679 | 11 | 0 | 0 | 13,2 s |
-| 003 EVA | 683 | 9 | 0 | 0 | 10,6 s |
-| 001 Tacoma | 633 | 5 | 0 | 0 | 10,0 s |
+| 002 ISS | 679 | 11 | 0 | 0 | 13.2 s |
+| 003 EVA | 683 | 9 | 0 | 0 | 10.6 s |
+| 001 Tacoma | 633 | 5 | 0 | 0 | 10.0 s |
 
-- **Enseignement** : 665 vues en moyenne pour 6 500 abonnés (≈ 10 % de la base atteinte), complétion 24–33 %,
-  zéro partage. Le problème se situe dans les trois premières secondes, pas dans la fin.
+- **Finding:** 665 average views against 6 500 followers (≈ 10 % of the audience reached), 24–33 % completion, zero shares.
+  The problem is in the first three seconds, not in the ending.
 
-## 30/11/2026 — Audit et refonte
+## 30 Nov 2026 — Audit and redesign
 
-- Extraction des premières images des trois vidéos : les trois ouvertures montrent un **plan fixe sombre**
-  et un **chiffre ambigu** (`400 KM`, `4 MOIS`), sans visage ni action.
-- Mesure de la voix : variation de hauteur 3,3 demi-tons (correcte), débit 192 mots/min (rapide).
-- Décisions :
-  - hook = **menace concrète en 2 s** ;
-  - plein écran avec **point focal**, fin des bandes floues ;
-  - suppression des badges de série ;
-  - sous-titres remontés au-dessus de l'interface ;
-  - le CTA parlé disparaît : la question ouverte et le commentaire épinglé prennent le relais.
+- Extracted the opening frames of all three videos: every opening is a **static dark shot** with an
+  **ambiguous number** (`400 KM`, `4 MONTHS`), no face, no action.
+- Voice measured: pitch variation 3.3 semitones (acceptable), rate 192 words/min (too fast).
+- Decisions:
+  - hook = **concrete threat within 2 s**;
+  - full-frame crop with a **focal point**, no blurred borders;
+  - series badges removed;
+  - subtitles raised above the platform interface;
+  - spoken CTA removed: the open question and the pinned comment take over.
 
-## 01/12/2026 — Outils et 3D
+## 01 Dec 2026 — Tooling and 3D
 
-- Installation de Manim 0.22 (blocage Smart App Control levé sur les DLL non signées) et de
-  YouTube-AI-Motion-Graphics + Playwright.
-- Premiers schémas Manim (pression, porte-bouchon) en 1080×1920@60.
-- Scène **Three.js** : porte d'avion modélisée, pression en volume, rendu 5 s.
-- Teaser de 12 s assemblé : le passage réel → 3D est bon, mais le schéma 2D qui suit paraît vide.
-  → décision : poursuivre la séquence **dans la même scène 3D** avec un HUD, au lieu de changer de texture.
+- Installed Manim 0.22 (Smart App Control blocker lifted on unsigned DLLs) plus
+  YouTube-AI-Motion-Graphics and Playwright.
+- First Manim schematics (pressure, plug door) at 1080×1920@60.
+- **Three.js** scene: aircraft door modelled, pressure rendered as volume, 5 s output.
+- 12 s teaser assembled: the real → 3D transition works, but the flat 2D schematic that follows looks empty.
+  → decision: continue **inside the same 3D scene** with an HUD instead of switching texture.
+
+## 02 Dec 2026 — Blender and the environment
+
+- Measured the machine: integrated GPU, no discrete graphics. Path tracing ruled out; EEVEE chosen.
+- Four blockers diagnosed and resolved: silent application-control blocking, DNS failures through a VPN tunnel,
+  a Store installer error, and an extension catalog that would not sync.
+- Blender 4.5.17 LTS running headless with landscape, molecular, asset-library and Sketchfab extensions.
+- Competitive cohort measured: 62 videos across 9 faceless accounts. Conclusion: the
+  "technical explanation" register fails; only the **transformation** register survives without generated imagery.
