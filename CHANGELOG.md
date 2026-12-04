@@ -6,6 +6,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 ## [Unreleased]
 
 ### Added
+- Local OpenAI-compatible gateway exposing four task aliases (`coder`, `redacteur`, `analyste`, `vision`) over five free AI providers, with ordered fallback on quota exhaustion.
+- Fallback verification scripts: per-alias test, per-link test, and a forced-break test using an invalid key.
+- Windows scheduled task starting the gateway at login through `pythonw.exe`.
+- Free-tier measurements for Gemini, Groq, Z.ai, OpenRouter and Cloudflare Workers AI (`docs/free-ai-pool.md`).
 - English documentation set: architecture, editorial guidelines, competitive analysis.
 - Blender 4.5 LTS / EEVEE rendering path, alongside the legacy Three.js renderer.
 - Extension installer that works around a failing extension catalog sync.
@@ -17,6 +21,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 ### Fixed
 - Subtitles moved to the central third, above the platform interface.
 - Download pipeline made resumable, with byte-exact size verification before extraction.
+- Fallback order now follows the configuration instead of shuffling, by separating providers into `-repli` aliases linked by an ordered `fallbacks` list.
+- Z.ai chain pointed at `glm-4.5-flash`; paid models answered `429 insufficient balance`.
 
 ## [0.4.0] — 2026-12-01
 

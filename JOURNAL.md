@@ -53,3 +53,18 @@ Every entry records a decision, a measurement or a failure — not an intention.
 - Blender 4.5.17 LTS running headless with landscape, molecular, asset-library and Sketchfab extensions.
 - Competitive cohort measured: 62 videos across 9 faceless accounts. Conclusion: the
   "technical explanation" register fails; only the **transformation** register survives without generated imagery.
+
+## 04 Dec 2026 — Free AI pool
+
+- Built a local OpenAI-compatible gateway (FastAPI + LiteLLM `Router`) so scripts and OpenCode can ask for an
+  *intent* — `coder`, `redacteur`, `analyste`, `vision` — instead of a vendor.
+- Rejected the official `litellm --config` server: its `proxy` extra is 80–150 MB of Prisma, PostgreSQL, polars and
+  cloud SDKs for an admin panel a single local user never opens. The routing engine is unchanged.
+- Five providers verified by real requests: Gemini, Groq, Z.ai, OpenRouter, Cloudflare Workers AI. Aggregate ≈ 2 000
+  requests/day.
+- Two bugs found by measurement, not by reading the config: `simple-shuffle` was ignoring the announced order
+  (fixed with ordered `-repli` aliases), and `gpt-oss` returned empty strings when the token budget went entirely
+  into internal reasoning.
+- Failover proven by giving the primary provider a deliberately invalid key; the answer still arrived.
+- Documented limits honestly: Cloudflare's only image-to-text model returns 429 on the free plan, so vision stays on
+  Gemini and OpenRouter; Z.ai's free tier covers `glm-4.5-flash` only.

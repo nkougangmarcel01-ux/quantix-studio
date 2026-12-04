@@ -56,6 +56,7 @@ Every editorial rule in this repository is justified by a number taken from the 
 - **Word-accurate karaoke subtitles.** Timings come from the words actually spoken, not from an estimate; a single ASS track replaces hundreds of overlays.
 - **Five mandatory verification checks** before any file is delivered — decoded audio duration, audio packet count and last PTS, caption count by colour, loudness/peak, resolution/framerate.
 - **Competitive analysis as code.** 60+ competitor videos were downloaded, probed and measured (median views, shot length, like rate) to choose the visual format.
+- **Five-provider fallback chain.** A local OpenAI-compatible gateway routes each task through up to five free AI tiers and fails over on quota exhaustion — verified by giving the primary provider an invalid key and watching the answer still arrive.
 - **Half-resolution preview mode** so ideas are validated in minutes instead of hours.
 
 ## Architecture
@@ -100,6 +101,7 @@ Full design notes: [docs/architecture.md](docs/architecture.md).
 | Narration | **edge-tts** `fr-FR-HenriNeural`, per-block prosody |
 | Subtitles | word timings → **ASS karaoke** |
 | Tooling | Python 3.14, Node 20+, Pillow, NumPy |
+| Free-tier AI routing | **LiteLLM Router** behind a local OpenAI-compatible gateway |
 | Hosting & scheduling | **Supabase Storage**, **Buffer API** |
 | Verification | `ffprobe` + in-house checker |
 
@@ -169,6 +171,7 @@ An executable can fail with no output and a generic exit code. Diagnosing it req
 | [docs/architecture.md](docs/architecture.md) | layers, caching, determinism, output contract |
 | [docs/editorial-guidelines.md](docs/editorial-guidelines.md) | visual charter, text placement, rhythm |
 | [docs/competitive-analysis.md](docs/competitive-analysis.md) | measured competitor data and the decisions it produced |
+| [docs/free-ai-pool.md](docs/free-ai-pool.md) | five-provider fallback chain, quotas, failure modes |
 | [JOURNAL.md](JOURNAL.md) | dated build log: decisions, measurements, failures |
 
 ## Roadmap

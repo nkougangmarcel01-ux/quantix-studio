@@ -1,0 +1,137 @@
+# =============================================================================
+# Routeur LiteLLM — pool de modeles gratuits pour OpenCode
+# =============================================================================
+# Principe : un alias stable (coder, redacteur...) + des alias de REPLI.
+# Le routeur essaie l'alias principal, puis chaque repli DANS L'ORDRE.
+#
+# Ne pas mettre plusieurs deployments sous le meme nom d'alias : LiteLLM les
+# traiterait comme un seul pool et tirerait au hasard (simple-shuffle), donc
+# l'ordre annonce ne serait pas respecte. C'est l'erreur corrigee ici.
+#
+# Les cles vivent dans .env (jamais versionne), lues via os.environ.
+# =============================================================================
+
+model_list:
+  # --- coder : outils, code, long contexte ----------------------------------
+  # gpt-oss-120b : 1000 requetes/jour, bon maniement des outils.
+  - model_name: coder
+    litellm_params:
+      model: groq/openai/gpt-oss-120b
+      api_key: os.environ/GROQ_API_KEY
+  - model_name: coder-repli
+    litellm_params:
+      model: gemini/gemini-3.5-flash-lite
+      api_key: os.environ/GEMINI_API_KEY
+  - model_name: coder-repli2
+    litellm_params:
+      model: openai/glm-4.5-flash
+      api_base: https://api.z.ai/api/paas/v4
+      api_key: os.environ/ZAI_API_KEY
+
+  # --- redacteur : scripts, hooks, legendes ---------------------------------
+  # Gemini Flash-Lite d'abord : 500 requetes/jour, meilleure plume.
+  - model_name: redacteur
+    litellm_params:
+      model: gemini/gemini-3.5-flash-lite
+      api_key: os.environ/GEMINI_API_KEY
+  - model_name: redacteur-repli
+    litellm_params:
+      model: groq/openai/gpt-oss-120b
+      api_key: os.environ/GROQ_API_KEY
+  - model_name: redacteur-repli2
+    litellm_params:
+      model: openai/glm-4.5-flash
+      api_base: https://api.z.ai/api/paas/v4
+      api_key: os.environ/ZAI_API_KEY
+
+  # --- analyste : classer, resumer, extraire des chiffres -------------------
+  - model_name: analyste
+    litellm_params:
+      model: gemini/gemini-3.1-flash-lite
+      api_key: os.environ/GEMINI_API_KEY
+  - model_name: analyste-repli
+    litellm_params:
+      model: groq/openai/gpt-oss-20b
+      api_key: os.environ/GROQ_API_KEY
+  - model_name: analyste-repli2
+    litellm_params:
+      model: openai/glm-4.5-flash
+      api_base: https://api.z.ai/api/paas/v4
+      api_key: os.environ/ZAI_API_KEY
+
+  # --- vision : lire une image (verifier un rendu Blender) ------------------
+  - model_name: vision
+    litellm_params:
+      model: gemini/gemini-3.5-flash-lite
+      api_key: os.environ/GEMINI_API_KEY
+  - model_name: vision-repli
+    litellm_params:
+      model: gemini/gemini-flash-latest
+      api_key: os.environ/GEMINI_API_KEY
+
+  # --- Cloudflare Workers AI : 10 000 "neurons"/jour -----------------------
+  # On passe par l'endpoint OpenAI-compatible de Cloudflare : LiteLLM le traite
+  # comme un fournisseur OpenAI quelconque, avec une base URL differente.
+  # Modele le moins couteux en neurons pour l'ecriture et l'analyse.
+  - model_name: coder-repli4
+    litellm_params:
+      model: openai/@cf/openai/gpt-oss-120b
+      api_base: os.environ/CLOUDFLARE_API_BASE
+      api_key: os.environ/CLOUDFLARE_API_TOKEN
+  - model_name: redacteur-repli4
+    litellm_params:
+      model: openai/@cf/meta/llama-3.3-70b-instruct-fp8-fast
+      api_base: os.environ/CLOUDFLARE_API_BASE
+      api_key: os.environ/CLOUDFLARE_API_TOKEN
+  - model_name: analyste-repli4
+    litellm_params:
+      model: openai/@cf/meta/llama-3.3-70b-instruct-fp8-fast
+      api_base: os.environ/CLOUDFLARE_API_BASE
+      api_key: os.environ/CLOUDFLARE_API_TOKEN
+  # Note : pas de repli vision sur Cloudflare. Le seul modele Image-to-Text
+  # autorise sur ce compte (@cf/moondream/moondream3.1) renvoie 429 sur l'offre
+  # gratuite, et l'endpoint OpenAI-compatible refuse le format image_url pour
+  # ce modele. La vision reste donc assuree par Gemini et OpenRouter.
+
+  # --- dernier filet : OpenRouter (50 requetes/jour, modeles varies) --------
+  - model_name: coder-repli3
+    litellm_params:
+      model: openrouter/nvidia/nemotron-3-ultra-550b-a55b:free
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: redacteur-repli3
+    litellm_params:
+      model: openrouter/nvidia/nemotron-3-ultra-550b-a55b:free
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: analyste-repli3
+    litellm_params:
+      model: openrouter/baidu/ernie-5.5-flash-preview:free
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: vision-repli2
+    litellm_params:
+      model: openrouter/nvidia/nemotron-3.5-super-vl:free
+      api_key: os.environ/OPENROUTER_API_KEY
+
+router_settings:
+  routing_strategy: simple-shuffle
+  # 0 nouvelle tentative sur le meme fournisseur : inutile si le quota est
+  # epuise, on passe directement au repli suivant.
+  num_retries: 0
+  # Un fournisseur en echec est ecarte 60 s avant d'etre reessaye.
+  cooldown_time: 60
+  allowed_fails: 3
+  # Ordre strict : le premier alias est essaye, puis chaque repli.
+  fallbacks:
+    - coder: [coder-repli, coder-repli2, coder-repli3, coder-repli4]
+    - redacteur: [redacteur-repli, redacteur-repli2, redacteur-repli3, redacteur-repli4]
+    - analyste: [analyste-repli, analyste-repli2, analyste-repli3, analyste-repli4]
+    - vision: [vision-repli, vision-repli2]
+
+litellm_settings:
+  # On retire les parametres qu'un modele ne comprend pas au lieu d'echouer.
+  drop_params: true
+  # Les prompts n'atterrissent pas dans les journaux.
+  turn_off_message_logging: true
+
+general_settings:
+  # Vide = la passerelle accepte tout ce qui vient de 127.0.0.1.
+  master_key: os.environ/LITELLM_MASTER_KEY
